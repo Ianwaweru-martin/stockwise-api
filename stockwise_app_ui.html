@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0f1117;--bg2:#171b26;--bg3:#1e2333;--bg4:#252b3d;
+--border:#2e3650;--border2:#3a4260;
+--text:#e8eaf0;--muted:#8892a8;--dim:#5a6480;
+--green:#22d47a;--green2:#1a9e5c;--green-bg:#0d2b1e;
+--amber:#f5a623;--amber-bg:#2b1f0a;
+--red:#ff5252;--red-bg:#2b0f0f;
+--blue:#5b8ff9;--blue-bg:#0d1a2e;
+--teal:#00c2c7;
+--accent:#6c63ff;--accent-light:#8a83ff;
+font-family:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+/* NAV */
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:26px;height:26px;background:linear-gradient(135deg,var(--accent),var(--teal));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.nav-title{font-weight:600;font-size:15px;letter-spacing:-.3px}
+.nav-subtitle{font-size:11px;color:var(--muted);margin-top:1px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-badge{background:var(--green-bg);color:var(--green);font-size:11px;padding:3px 8px;border-radius:20px;border:1px solid var(--green2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;cursor:pointer}
+
+/* TABS */
+.tabs{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:0}
+.tab{padding:10px 16px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;white-space:nowrap}
+.tab.active{color:var(--text);border-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* MAIN */
+.main{padding:20px;flex:1;display:flex;flex-direction:column;gap:16px}
+
+/* METRIC ROW */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.metric-label{font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.metric-val{font-size:22px;font-weight:600;line-height:1}
+.metric-sub{font-size:11px;margin-top:5px}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--amber)}
+
+/* PANELS */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.panel-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-size:13px;font-weight:500}
+.panel-body{padding:0}
+
+/* AI RECOMMENDATIONS */
+.rec-card{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:.15s}
+.rec-card:last-child{border-bottom:none}
+.rec-card:hover{background:var(--bg3)}
+.rec-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700}
+.rec-icon.critical{background:var(--red-bg);color:var(--red)}
+.rec-icon.warn{background:var(--amber-bg);color:var(--amber)}
+.rec-icon.ok{background:var(--green-bg);color:var(--green)}
+.rec-content{flex:1}
+.rec-name{font-weight:500;font-size:13px;margin-bottom:3px}
+.rec-detail{font-size:12px;color:var(--muted);line-height:1.5}
+.rec-action{margin-top:6px;display:flex;gap:6px}
+.btn-sm{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;border:none;transition:.15s}
+.btn-order{background:var(--accent);color:#fff}
+.btn-order:hover{background:var(--accent-light)}
+.btn-dismiss{background:var(--bg4);color:var(--muted)}
+.btn-dismiss:hover{background:var(--border)}
+
+/* STOCK TABLE */
+.stock-table{width:100%;border-collapse:collapse;font-size:12px}
+.stock-table th{padding:8px 14px;text-align:left;color:var(--dim);font-weight:500;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.stock-table td{padding:9px 14px;border-bottom:1px solid var(--border)}
+.stock-table tr:last-child td{border-bottom:none}
+.stock-table tr:hover td{background:var(--bg3)}
+.status-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.status-pill.low{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,82,82,.2)}
+.status-pill.ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,212,122,.2)}
+.status-pill.warn{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,166,35,.2)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* FORECAST CHART */
+.chart-wrap{padding:14px 16px}
+.chart-svg{width:100%;overflow:visible}
+
+/* AUTO ORDER PANEL */
+.auto-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden}
+.auto-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle{position:relative;width:36px;height:20px}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.slider-t{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:.2s}
+.slider-t:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.slider-t{background:var(--accent)}
+input:checked+.slider-t:before{transform:translateX(16px)}
+.auto-row{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.auto-row:last-child{border-bottom:none}
+.auto-label{color:var(--muted);font-size:12px}
+.auto-val{font-weight:500;font-size:13px}
+.auto-tag{background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px;margin-left:6px}
+
+/* SEASONAL BANNER */
+.seasonal-banner{background:linear-gradient(90deg,#1a1060 0%,#0d2040 100%);border:1px solid #3a2a8a;border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:14px}
+.seasonal-icon{font-size:22px}
+.seasonal-text{flex:1}
+.seasonal-title{font-weight:500;font-size:13px;margin-bottom:2px}
+.seasonal-sub{font-size:11px;color:var(--muted)}
+.seasonal-badge{background:#2d1a80;color:#c5b8ff;padding:4px 10px;border-radius:20px;font-size:11px;border:1px solid #4a3aaa;white-space:nowrap}
+
+/* VIEWS */
+.view{display:none}.view.active{display:flex;flex-direction:column;gap:16px}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="logo-icon">SW</div>
+    <div>
+      <div class="nav-title">StockWise</div>
+      <div class="nav-subtitle">University of Suffolk · Warehousing</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge">&#x25CF; AI Active</div>
+    <div class="avatar">JW</div>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard',this)">Dashboard</div>
+  <div class="tab" onclick="switchTab('stock',this)">Stock Levels</div>
+  <div class="tab" onclick="switchTab('forecast',this)">AI Forecast</div>
+  <div class="tab" onclick="switchTab('orders',this)">Orders</div>
+  <div class="tab" onclick="switchTab('settings',this)">Settings</div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <!-- Seasonal Banner -->
+  <div class="seasonal-banner">
+    <div class="seasonal-icon">&#128197;</div>
+    <div class="seasonal-text">
+      <div class="seasonal-title">Seasonal peak approaching — Open Day season (Sep–Oct)</div>
+      <div class="seasonal-sub">AI model predicts 340% demand spike. Recommended reorder point raised automatically.</div>
+    </div>
+    <div class="seasonal-badge">&#9650; High season</div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Current stock</div>
+      <div class="metric-val">248</div>
+      <div class="metric-sub warn">&#9888; Below reorder point (300)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Forecast demand (30d)</div>
+      <div class="metric-val">612</div>
+      <div class="metric-sub up">&#8593; +34% vs last month</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Auto-orders placed</div>
+      <div class="metric-val">3</div>
+      <div class="metric-sub up" style="color:var(--muted)">This month</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Days until stockout</div>
+      <div class="metric-val down">12</div>
+      <div class="metric-sub down">&#9888; Action required</div>
+    </div>
+  </div>
+
+  <!-- PANELS ROW 1 -->
+  <div class="panels">
+    <!-- AI Recommendations -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">&#129302; AI recommendations</div>
+        <span style="font-size:11px;color:var(--muted)">3 actions</span>
+      </div>
+      <div class="panel-body">
+        <div class="rec-card">
+          <div class="rec-icon critical">!</div>
+          <div class="rec-content">
+            <div class="rec-name">UoS Branded Mug — Classic</div>
+            <div class="rec-detail">Stock: 248 units · Forecast demand: 480 (30d) · Reorder: 250 units recommended</div>
+            <div class="rec-action">
+              <button class="btn-sm btn-order" onclick="placeOrder(this,'Classic Mug')">&#10003; Place order</button>
+              <button class="btn-sm btn-dismiss">Dismiss</button>
+            </div>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon warn">!</div>
+          <div class="rec-content">
+            <div class="rec-name">UoS Branded Mug — Alumni Edition</div>
+            <div class="rec-detail">Stock: 72 units · Forecast demand: 120 (30d) · Reorder point: 80</div>
+            <div class="rec-action">
+              <button class="btn-sm btn-order" onclick="placeOrder(this,'Alumni Mug')">&#10003; Place order</button>
+              <button class="btn-sm btn-dismiss">Dismiss</button>
+            </div>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon ok">&#10003;</div>
+          <div class="rec-content">
+            <div class="rec-name">UoS Branded Mug — Postgrad</div>
+            <div class="rec-detail">Stock: 155 units · Sufficient for forecast period · Next review in 18 days</div>
+            <div class="rec-action">
+              <button class="btn-sm btn-dismiss">View details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock overview -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Stock overview</div>
+        <button class="btn-sm btn-dismiss" onclick="switchTab('stock',document.querySelectorAll('.tab')[1])">View all</button>
+      </div>
+      <div class="panel-body">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Status</th>
+              <th>Reorder</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Classic Mug</td>
+              <td style="font-family:'DM Mono',monospace">248</td>
+              <td><span class="status-pill warn"><span class="dot"></span>Low</span></td>
+              <td style="color:var(--amber)">300</td>
+            </tr>
+            <tr>
+              <td>Alumni Edition</td>
+              <td style="font-family:'DM Mono',monospace">72</td>
+              <td><span class="status-pill low"><span class="dot"></span>Critical</span></td>
+              <td style="color:var(--red)">80</td>
+            </tr>
+            <tr>
+              <td>Postgrad Mug</td>
+              <td style="font-family:'DM Mono',monospace">155</td>
+              <td><span class="status-pill ok"><span class="dot"></span>OK</span></td>
+              <td style="color:var(--dim)">100</td>
+            </tr>
+            <tr>
+              <td>Staff Edition</td>
+              <td style="font-family:'DM Mono',monospace">310</td>
+              <td><span class="status-pill ok"><span class="dot"></span>OK</span></td>
+              <td style="color:var(--dim)">150</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORECAST CHART + AUTO ORDER -->
+  <div class="panels">
+    <!-- Sparkline chart -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Demand forecast — Classic Mug (90 days)</div>
+      </div>
+      <div class="chart-wrap">
+        <svg class="chart-svg" viewBox="0 0 480 150">
+          <!-- Grid lines -->
+          <line x1="40" y1="10" x2="40" y2="130" stroke="#2e3650" stroke-width="0.5"/>
+          <line x1="40" y1="130" x2="470" y2="130" stroke="#2e3650" stroke-width="0.5"/>
+          <line x1="40" y1="85" x2="470" y2="85" stroke="#2e3650" stroke-width="0.5" stroke-dasharray="3 3"/>
+          <line x1="40" y1="50" x2="470" y2="50" stroke="#2e3650" stroke-width="0.5" stroke-dasharray="3 3"/>
+          <!-- Y labels -->
+          <text x="32" y="133" text-anchor="end" fill="#5a6480" font-size="9">0</text>
+          <text x="32" y="88" text-anchor="end" fill="#5a6480" font-size="9">200</text>
+          <text x="32" y="53" text-anchor="end" fill="#5a6480" font-size="9">400</text>
+          <!-- Actual line (past 30 days) -->
+          <polyline points="40,110 80,105 120,100 160,98 200,88" fill="none" stroke="#5b8ff9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Forecast line -->
+          <polyline points="200,88 240,75 280,55 320,40 360,35 400,38 440,42 470,48" fill="none" stroke="#6c63ff" stroke-width="1.5" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Confidence band -->
+          <polygon points="200,88 240,68 280,45 320,30 360,24 400,27 440,31 470,36 470,60 440,53 400,49 360,46 320,50 280,65 240,82 200,94" fill="#6c63ff" fill-opacity="0.08"/>
+          <!-- Reorder line -->
+          <line x1="40" y1="70" x2="470" y2="70" stroke="#f5a623" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="472" y="73" fill="#f5a623" font-size="9">Reorder</text>
+          <!-- Stockout zone -->
+          <line x1="200" y1="10" x2="200" y2="130" stroke="#3a4260" stroke-width="0.5"/>
+          <text x="120" y="20" text-anchor="middle" fill="#5b8ff9" font-size="9">Actual</text>
+          <text x="330" y="20" text-anchor="middle" fill="#8a83ff" font-size="9">AI Forecast</text>
+          <!-- X labels -->
+          <text x="40"  y="143" text-anchor="middle" fill="#5a6480" font-size="9">Jul</text>
+          <text x="120" y="143" text-anchor="middle" fill="#5a6480" font-size="9">Aug</text>
+          <text x="200" y="143" text-anchor="middle" fill="#5a6480" font-size="9">Now</text>
+          <text x="320" y="143" text-anchor="middle" fill="#5a6480" font-size="9">Oct</text>
+          <text x="440" y="143" text-anchor="middle" fill="#5a6480" font-size="9">Nov</text>
+          <!-- Seasonal Peak annotation -->
+          <rect x="285" y="26" width="80" height="14" rx="4" fill="#2d1a80" stroke="#4a3aaa" stroke-width="0.5"/>
+          <text x="325" y="36" text-anchor="middle" fill="#c5b8ff" font-size="8">Open Day peak</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Auto order panel -->
+    <div class="auto-panel">
+      <div class="auto-head">
+        <div class="panel-title">Auto-order settings</div>
+        <div class="toggle-wrap">
+          <span style="font-size:12px;color:var(--muted)">Enabled</span>
+          <label class="toggle">
+            <input type="checkbox" checked onchange="toggleAuto(this)">
+            <span class="slider-t"></span>
+          </label>
+        </div>
+      </div>
+      <div id="auto-rows">
+        <div class="auto-row">
+          <div>
+            <div style="font-weight:500;font-size:13px">Classic Mug</div>
+            <div class="auto-label">Auto-orders when stock &lt; 300</div>
+          </div>
+          <div><span class="auto-tag">Active</span></div>
+        </div>
+        <div class="auto-row">
+          <div>
+            <div style="font-weight:500;font-size:13px">Alumni Edition</div>
+            <div class="auto-label">Auto-orders when stock &lt; 80</div>
+          </div>
+          <div><span class="auto-tag">Active</span></div>
+        </div>
+        <div class="auto-row">
+          <div>
+            <div style="font-weight:500;font-size:13px">Postgrad Mug</div>
+            <div class="auto-label">Manual review required</div>
+          </div>
+          <div style="font-size:12px;color:var(--dim)">Manual</div>
+        </div>
+        <div class="auto-row" style="justify-content:flex-start;gap:8px">
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:1px"></div>
+          <div style="font-size:11px;color:var(--muted)">Next scheduled AI run: tonight 23:00 — model will re-evaluate seasonal factors for Open Day</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK VIEW -->
+<div id="view-stock" class="view">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">All stock items</div>
+      <button class="btn-sm btn-order" onclick="showToast('Stock updated')">+ Update stock</button>
+    </div>
+    <table class="stock-table">
+      <thead>
+        <tr>
+          <th>SKU</th><th>Product</th><th>In stock</th><th>Reorder pt.</th><th>Lead time</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">UOS-MUG-001</td>
+          <td>Classic Mug</td>
+          <td style="font-family:'DM Mono',monospace">248</td>
+          <td>300</td>
+          <td>7 days</td>
+          <td><span class="status-pill warn"><span class="dot"></span>Low</span></td>
+          <td><button class="btn-sm btn-order" onclick="showToast('Order placed for Classic Mug')">Order now</button></td>
+        </tr>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">UOS-MUG-002</td>
+          <td>Alumni Edition</td>
+          <td style="font-family:'DM Mono',monospace">72</td>
+          <td>80</td>
+          <td>10 days</td>
+          <td><span class="status-pill low"><span class="dot"></span>Critical</span></td>
+          <td><button class="btn-sm btn-order" onclick="showToast('Order placed for Alumni Mug')">Order now</button></td>
+        </tr>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">UOS-MUG-003</td>
+          <td>Postgrad Mug</td>
+          <td style="font-family:'DM Mono',monospace">155</td>
+          <td>100</td>
+          <td>7 days</td>
+          <td><span class="status-pill ok"><span class="dot"></span>OK</span></td>
+          <td><button class="btn-sm btn-dismiss">View</button></td>
+        </tr>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">UOS-MUG-004</td>
+          <td>Staff Edition</td>
+          <td style="font-family:'DM Mono',monospace">310</td>
+          <td>150</td>
+          <td>5 days</td>
+          <td><span class="status-pill ok"><span class="dot"></span>OK</span></td>
+          <td><button class="btn-sm btn-dismiss">View</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FORECAST VIEW -->
+<div id="view-forecast" class="view">
+  <div class="seasonal-banner">
+    <div class="seasonal-icon">&#129302;</div>
+    <div class="seasonal-text">
+      <div class="seasonal-title">Model: Prophet (Meta) with seasonal decomposition</div>
+      <div class="seasonal-sub">Trained on 24 months historical sales data · Last run: today 06:12 · Confidence: 91%</div>
+    </div>
+    <div class="seasonal-badge">Updated today</div>
+  </div>
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Seasonal factors applied</div></div>
+      <div class="panel-body">
+        <div class="rec-card"><div class="rec-icon warn">&#9650;</div><div class="rec-content"><div class="rec-name">Open Day season (Sep–Oct)</div><div class="rec-detail">Demand multiplier: 3.4× baseline · 2 annual events · 340% spike modelled</div></div></div>
+        <div class="rec-card"><div class="rec-icon warn">&#9650;</div><div class="rec-content"><div class="rec-name">Graduation season (Jun–Jul)</div><div class="rec-detail">Demand multiplier: 2.8× baseline · Alumni purchase peak · Pre-order surge</div></div></div>
+        <div class="rec-card"><div class="rec-icon ok">&#9660;</div><div class="rec-content"><div class="rec-name">Winter trough (Jan–Feb)</div><div class="rec-detail">Demand multiplier: 0.4× baseline · Carry lower safety stock</div></div></div>
+        <div class="rec-card"><div class="rec-icon ok">&#10003;</div><div class="rec-content"><div class="rec-name">Baseline (rest of year)</div><div class="rec-detail">Average weekly demand: 38 units · Reorder lead time: 7 days</div></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Model performance</div></div>
+      <div class="panel-body">
+        <div class="auto-row"><span class="auto-label">Forecast accuracy (MAPE)</span><span class="auto-val up">8.3%</span></div>
+        <div class="auto-row"><span class="auto-label">Training data</span><span class="auto-val">24 months</span></div>
+        <div class="auto-row"><span class="auto-label">Forecast horizon</span><span class="auto-val">90 days</span></div>
+        <div class="auto-row"><span class="auto-label">Retraining schedule</span><span class="auto-val">Weekly</span></div>
+        <div class="auto-row"><span class="auto-label">Model version</span><span class="auto-val" style="font-family:'DM Mono',monospace">v2.4.1</span></div>
+        <div class="auto-row"><span class="auto-label">Next retrain</span><span class="auto-val">Mon 06:00</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS VIEW -->
+<div id="view-orders" class="view">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">Order history</div></div>
+    <table class="stock-table">
+      <thead><tr><th>Order ID</th><th>Product</th><th>Qty</th><th>Placed</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">#ORD-0042</td>
+          <td>Classic Mug</td><td>250</td><td>Today 06:14</td>
+          <td><span class="status-pill ok"><span class="dot"></span>Auto-AI</span></td>
+          <td><span class="status-pill warn"><span class="dot"></span>In transit</span></td>
+        </tr>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">#ORD-0041</td>
+          <td>Alumni Edition</td><td>120</td><td>Aug 28</td>
+          <td><span class="status-pill ok" style="background:var(--blue-bg);color:var(--blue);border-color:rgba(91,143,249,.2)"><span class="dot"></span>Manual</span></td>
+          <td><span class="status-pill ok"><span class="dot"></span>Delivered</span></td>
+        </tr>
+        <tr>
+          <td style="font-family:'DM Mono',monospace;color:var(--dim)">#ORD-0040</td>
+          <td>Classic Mug</td><td>200</td><td>Aug 14</td>
+          <td><span class="status-pill ok"><span class="dot"></span>Auto-AI</span></td>
+          <td><span class="status-pill ok"><span class="dot"></span>Delivered</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SETTINGS VIEW -->
+<div id="view-settings" class="view">
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Notification settings</div></div>
+      <div class="auto-row"><span class="auto-label">Email alerts on low stock</span><label class="toggle"><input type="checkbox" checked><span class="slider-t"></span></label></div>
+      <div class="auto-row"><span class="auto-label">Daily digest email</span><label class="toggle"><input type="checkbox" checked><span class="slider-t"></span></label></div>
+      <div class="auto-row"><span class="auto-label">Auto-order confirmations</span><label class="toggle"><input type="checkbox" checked><span class="slider-t"></span></label></div>
+      <div class="auto-row"><span class="auto-label">Forecast report (weekly)</span><label class="toggle"><input type="checkbox"><span class="slider-t"></span></label></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">Security & access</div></div>
+      <div class="auto-row"><span class="auto-label">Two-factor authentication</span><span class="auto-val up">Enabled</span></div>
+      <div class="auto-row"><span class="auto-label">Session timeout</span><span class="auto-val">30 min</span></div>
+      <div class="auto-row"><span class="auto-label">Role</span><span class="auto-val">Warehouse Admin</span></div>
+      <div class="auto-row"><span class="auto-label">Last login</span><span class="auto-val">Today 08:42</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:20px;right:20px;background:#22d47a;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999"></div>
+
+<script>
+function switchTab(view,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-'+view).classList.add('active');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',2800);
+}
+function placeOrder(btn,name){
+  btn.textContent='&#10003; Ordered!';btn.style.background='var(--green)';btn.disabled=true;
+  showToast('Order placed: '+name);
+}
+function toggleAuto(cb){
+  const rows=document.getElementById('auto-rows');
+  rows.style.opacity=cb.checked?'1':'0.4';
+  rows.style.pointerEvents=cb.checked?'all':'none';
+  showToast(cb.checked?'Auto-order enabled':'Auto-order disabled');
+}
+</script>
+</body>
+</html>
